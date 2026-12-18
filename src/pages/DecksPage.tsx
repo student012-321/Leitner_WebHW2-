@@ -1,0 +1,75 @@
+import { useState } from 'react';
+import type { AppData, Deck, Update } from '../types';
+import { dueCards, startSession } from '../logic/session';
+
+interface Props { data: AppData; update: Update; onOpen: (id: string) => void; onStudy: () => void }
+
+export default function DecksPage({ data, update, onOpen, onStudy }: Props) {
+  const [name, setName] = useState('');
+  const [editing, setEditing] = useState<string | null>(null);
+  const [message, setMessage] = useState('');
+  const now = Date.now();
+
+  function save() {
+    const clean = name.trim();
+    if (!clean) return setMessage('نام مجموعه نباید خالی باشد.');
+    if (data.decks.some((d) => d.id !== editing && d.name.toLowerCase() === clean.toLowerCase()))
+      return setMessage('این نام تکراری است.');
+    const id = editing ?? crypto.randomUUID();
+    update((d) => ({
+      ...d,
+      decks: editing ? d.decks.map((x) => (x.id === id ? { id, name: clean } : x)) : [...d.decks, { id, name: clean }],
+    }));
+    setName(''); setEditing(null); setMessage('');
+  }
+
+  function remove(deck: Deck) {
+    if (!confirm(`«${deck.name}» و همهٔ کارت‌هایش حذف شود؟`)) return;
+    update((d) => ({
+      ...d,
+      decks: d.decks.filter((x) => x.id !== deck.id),
+      cards: d.cards.filter((c) => c.deckId !== deck.id),
+      session: d.session?.deckId === deck.id ? null : d.session,
+    }));
+    if (editing === deck.id) { setEditing(null); setName(''); }
+  }
+
+  function study(deckId: string, timed: boolean) {
+    if (data.session && data.session.endedAt === null) return onStudy();
+    const cards = data.cards.filter((c) => c.deckId === deckId);
+    const due = dueCards(cards, Date.now());
+    if (due.length === 0) {
+      const next = Math.min(...cards.map((c) => c.nextReviewAt));
+      return setMessage(cards.length ? `کارت آماده‌ای نیست. مرور بعدی: ${new Date(next).toLocaleString('fa-IR')}` : 'این مجموعه کارتی ندارد.');
+    }
+    update((d) => ({ ...d, session: startSession(deckId, due, Date.now(), timed) }));
+    onStudy();
+  }
+
+  return (
+    <section>
+      <div className="row">
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="نام مجموعه" />
+        <button onClick={save}>{editing ? 'ذخیرهٔ نام' : 'ساخت مجموعه'}</button>
+      </div>
+      {message && <p className="error">{message}</p>}
+      {data.decks.length === 0 && <p>هنوز مجموعه‌ای ندارید. اولی را بسازید.</p>}
+      {data.decks.map((deck) => {
+        const cards = data.cards.filter((c) => c.deckId === deck.id);
+        return (
+          <article key={deck.id}>
+            <h2>{deck.name}</h2>
+            <p>{cards.length} کارت، {dueCards(cards, now).length} آمادهٔ مرور</p>
+            <div className="row">
+              <button onClick={() => study(deck.id, false)}>{data.session?.endedAt === null ? 'ادامهٔ جلسهٔ نیمه‌تمام' : 'شروع مطالعه'}</button>
+              {data.session?.endedAt !== null && <button onClick={() => study(deck.id, true)}>حالت زمان‌دار</button>}
+              <button onClick={() => onOpen(deck.id)}>کارت‌ها</button>
+              <button onClick={() => { setEditing(deck.id); setName(deck.name); }}>ویرایش</button>
+              <button onClick={() => remove(deck)}>حذف</button>
+            </div>
+          </article>
+        );
+      })}
+    </section>
+  );
+}
