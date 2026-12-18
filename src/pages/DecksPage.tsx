@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import type { AppData, Deck, Update } from '../types';
 import { dueCards, startSession } from '../logic/session';
+import { fa } from '../format';
 
-interface Props { data: AppData; update: Update; onOpen: (id: string) => void; onStudy: () => void }
+interface Props { data: AppData; update: Update; onOpen: (id: string) => void; onQuiz: (id: string) => void; onStudy: () => void }
 
-export default function DecksPage({ data, update, onOpen, onStudy }: Props) {
+export default function DecksPage({ data, update, onOpen, onQuiz, onStudy }: Props) {
   const [name, setName] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
   const [message, setMessage] = useState('');
@@ -59,11 +60,12 @@ export default function DecksPage({ data, update, onOpen, onStudy }: Props) {
         return (
           <article key={deck.id}>
             <h2>{deck.name}</h2>
-            <p>{cards.length} کارت، {dueCards(cards, now).length} آمادهٔ مرور</p>
+            <p>{fa(cards.length)} کارت، {fa(dueCards(cards, now).length)} آمادهٔ مرور</p>
             <div className="row">
               <button onClick={() => study(deck.id, false)}>{data.session?.endedAt === null ? 'ادامهٔ جلسهٔ نیمه‌تمام' : 'شروع مطالعه'}</button>
               {data.session?.endedAt !== null && <button onClick={() => study(deck.id, true)}>حالت زمان‌دار</button>}
               <button onClick={() => onOpen(deck.id)}>کارت‌ها</button>
+              <button onClick={() => onQuiz(deck.id)}>آزمون نوشتاری</button>
               <button onClick={() => { setEditing(deck.id); setName(deck.name); }}>ویرایش</button>
               <button onClick={() => remove(deck)}>حذف</button>
             </div>

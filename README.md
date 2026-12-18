@@ -14,4 +14,4 @@ pnpm build      # شامل typecheck
 - `src/pages/` صفحه‌ها، `src/useCountdown.ts` زمان‌سنج حالت زمان‌دار
 
 ## وضعیت
-Undo/Redo در جلسهٔ عادی پیاده‌سازی شده (`src/logic/history.ts`)؛ آزمون نوشتاری هنوز نه.
+Undo/Redo در جلسهٔ عادی پیاده‌سازی شده (`src/logic/history.ts`) و آزمون نوشتاری (`src/logic/quiz.ts`) پیاده‌سازی شده‌اند.

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { AppData, Flashcard, Update } from '../types';
 import { removeCard } from '../logic/session';
 import { applyCloze, parseCloze } from '../logic/cloze';
+import { fa } from '../format';
 
 interface Props { deckId: string; data: AppData; update: Update }
 
@@ -62,7 +63,7 @@ export default function CardsPage({ deckId, data, update }: Props) {
           <p><strong>{card.question}</strong></p>
           <p>{card.answer}</p>
           <div className="row">
-            <span>جعبهٔ {card.box}</span>
+            <span>جعبهٔ {fa(card.box)}</span>
             <button onClick={() => edit(card)}>ویرایش</button>
             <button onClick={() => { if (confirm('کارت حذف شود؟')) { update((d) => removeCard(d, card.id, Date.now())); reset(); } }}>حذف</button>
           </div>

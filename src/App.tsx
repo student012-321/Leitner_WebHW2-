@@ -8,9 +8,10 @@ import CardsPage from './pages/CardsPage';
 import StudyPage from './pages/StudyPage';
 import AllCardsPage from './pages/AllCardsPage';
 import SettingsPage from './pages/SettingsPage';
+import QuizPage from './pages/QuizPage';
 
 const TABS = { decks: 'مجموعه‌ها', study: 'مطالعه', all: 'همهٔ کارت‌ها', settings: 'تنظیمات' };
-type Page = keyof typeof TABS | 'cards';
+type Page = keyof typeof TABS | 'cards' | 'quiz';
 const TAB_KEYS: (keyof typeof TABS)[] = ['decks', 'study', 'all', 'settings'];
 
 export default function App() {
@@ -31,6 +32,7 @@ export default function App() {
   useEffect(() => setSaveFailed(!saveData(data)), [data]);
 
   const open = (id: string) => { setDeckId(id); setPage('cards'); };
+  const openQuiz = (id: string) => { setDeckId(id); setPage('quiz'); };
 
   return (
     <main>
@@ -40,10 +42,11 @@ export default function App() {
         ))}
       </nav>
       {saveFailed && <p className="error">ذخیره‌سازی ناموفق بود.</p>}
-      {page === 'decks' && <DecksPage data={data} update={update} onOpen={open} onStudy={() => setPage('study')} />}
+      {page === 'decks' && <DecksPage data={data} update={update} onOpen={open} onQuiz={openQuiz} onStudy={() => setPage('study')} />}
       {page === 'cards' && <CardsPage key={deckId} deckId={deckId} data={data} update={update} />}
       {page === 'study' && <StudyPage data={data} update={update} history={history} actions={actions} />}
       {page === 'all' && <AllCardsPage data={data} />}
+      {page === 'quiz' && <QuizPage key={deckId} deckId={deckId} data={data} />}
       {page === 'settings' && <SettingsPage data={data} update={update} />}
     </main>
   );

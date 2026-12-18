@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { AppData, Update } from '../types';
 import type { History } from '../logic/history';
 import { useCountdown } from '../useCountdown';
+import { fa } from '../format';
 
 const SECONDS = 15;
 const WARNING_SECONDS = 5;
@@ -30,11 +31,11 @@ export default function StudyPage({ data, update, history, actions }: Props) {
     return (
       <article>
         <h1>نتیجهٔ جلسه</h1>
-        <p>درست: {s.correct}، غلط: {s.wrong}</p>
-        <p>موفقیت: {total ? Math.round((s.correct / total) * 100) : 0}٪</p>
-        <p>مدت: {seconds} ثانیه</p>
-        <p>کارت‌هایی که جعبه‌شان تغییر کرد: {s.changed}</p>
-        {s.timed && <p>کارت‌هایی که زمانشان تمام شد: {s.timedOut}</p>}
+        <p>درست: {fa(s.correct)}، غلط: {fa(s.wrong)}</p>
+        <p>موفقیت: {fa(total ? Math.round((s.correct / total) * 100) : 0)}٪</p>
+        <p>مدت: {fa(seconds)} ثانیه</p>
+        <p>کارت‌هایی که جعبه‌شان تغییر کرد: {fa(s.changed)}</p>
+        {s.timed && <p>کارت‌هایی که زمانشان تمام شد: {fa(s.timedOut)}</p>}
         <button onClick={() => update((d) => ({ ...d, session: null }))}>بستن</button>
       </article>
     );
@@ -42,13 +43,13 @@ export default function StudyPage({ data, update, history, actions }: Props) {
 
   return (
     <section>
-      <p>کارت {s.index + 1} از {s.queue.length}، درست: {s.correct}، غلط: {s.wrong}</p>
-      {s.timed && <p className={left <= WARNING_SECONDS ? 'warn' : ''}>{left} ثانیه</p>}
+      <p>کارت {fa(s.index + 1)} از {fa(s.queue.length)}، درست: {fa(s.correct)}، غلط: {fa(s.wrong)}</p>
+      {s.timed && <p className={left <= WARNING_SECONDS ? 'warn' : ''}>{fa(left)} ثانیه</p>}
       <article className="study">
         <h2>{card.question}</h2>
         {shownId === card.id ? (
           <>
-            <p>{card.answer}</p>
+            <p className="answer">{card.answer}</p>
             <div className="row">
               <button onClick={() => answer(true)}>بلد بودم</button>
               <button onClick={() => answer(false)}>بلد نبودم</button>
