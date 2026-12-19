@@ -1,6 +1,11 @@
 import type { AppData, Flashcard, StudySession } from '../types';
 import { review } from './leitner.ts';
 
+// فقط یک جلسهٔ نیمه‌تمام مجاز است؛ جلسهٔ تمام‌شده (در حال نمایش نتیجه) فعال حساب نمی‌شود
+export function activeSession(session: StudySession | null): StudySession | null {
+  return session !== null && session.endedAt === null ? session : null;
+}
+
 export function dueCards(cards: Flashcard[], now: number) {
   return cards.filter((c) => c.nextReviewAt <= now).sort((a, b) => a.nextReviewAt - b.nextReviewAt);
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { AppData, Deck, Update } from '../types';
-import { dueCards, startSession } from '../logic/session';
+import { activeSession, dueCards, startSession } from '../logic/session';
 import { fa } from '../format';
 
 interface Props { data: AppData; update: Update; onOpen: (id: string) => void; onQuiz: (id: string) => void; onStudy: () => void }
@@ -10,6 +10,8 @@ export default function DecksPage({ data, update, onOpen, onQuiz, onStudy }: Pro
   const [editing, setEditing] = useState<string | null>(null);
   const [message, setMessage] = useState('');
   const now = Date.now();
+  const active = activeSession(data.session);
+  const activeName = data.decks.find((d) => d.id === active?.deckId)?.name ?? '';
 
   function save() {
     const clean = name.trim();
@@ -36,13 +38,14 @@ export default function DecksPage({ data, update, onOpen, onQuiz, onStudy }: Pro
   }
 
   function study(deckId: string, timed: boolean) {
-    if (data.session && data.session.endedAt === null) return onStudy();
+    if (active) return setMessage(`ابتدا جلسهٔ نیمه‌تمام «${activeName}» را ادامه دهید یا تمام کنید.`);
     const cards = data.cards.filter((c) => c.deckId === deckId);
     const due = dueCards(cards, Date.now());
     if (due.length === 0) {
       const next = Math.min(...cards.map((c) => c.nextReviewAt));
       return setMessage(cards.length ? `کارت آماده‌ای نیست. مرور بعدی: ${new Date(next).toLocaleString('fa-IR')}` : 'این مجموعه کارتی ندارد.');
     }
+    setMessage('');
     update((d) => ({ ...d, session: startSession(deckId, due, Date.now(), timed) }));
     onStudy();
   }
@@ -54,6 +57,7 @@ export default function DecksPage({ data, update, onOpen, onQuiz, onStudy }: Pro
         <button onClick={save}>{editing ? 'ذخیرهٔ نام' : 'ساخت مجموعه'}</button>
       </div>
       {message && <p className="error">{message}</p>}
+      {active && <p>جلسهٔ نیمه‌تمامی در «{activeName}» دارید. تا پایان آن، مطالعهٔ مجموعهٔ دیگر ممکن نیست.</p>}
       {data.decks.length === 0 && <p>هنوز مجموعه‌ای ندارید. اولی را بسازید.</p>}
       {data.decks.map((deck) => {
         const cards = data.cards.filter((c) => c.deckId === deck.id);
@@ -62,8 +66,14 @@ export default function DecksPage({ data, update, onOpen, onQuiz, onStudy }: Pro
             <h2>{deck.name}</h2>
             <p>{fa(cards.length)} کارت، {fa(dueCards(cards, now).length)} آمادهٔ مرور</p>
             <div className="row">
-              <button onClick={() => study(deck.id, false)}>{data.session?.endedAt === null ? 'ادامهٔ جلسهٔ نیمه‌تمام' : 'شروع مطالعه'}</button>
-              {data.session?.endedAt !== null && <button onClick={() => study(deck.id, true)}>حالت زمان‌دار</button>}
+              {active?.deckId === deck.id ? (
+                <button onClick={onStudy}>ادامهٔ جلسهٔ نیمه‌تمام</button>
+              ) : (
+                <>
+                  <button disabled={active !== null} onClick={() => study(deck.id, false)}>شروع مطالعه</button>
+                  <button disabled={active !== null} onClick={() => study(deck.id, true)}>حالت زمان‌دار</button>
+                </>
+              )}
               <button onClick={() => onOpen(deck.id)}>کارت‌ها</button>
               <button onClick={() => onQuiz(deck.id)}>آزمون نوشتاری</button>
               <button onClick={() => { setEditing(deck.id); setName(deck.name); }}>ویرایش</button>
